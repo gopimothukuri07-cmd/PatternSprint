@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ahh you are thinking</title>
+</head>
+
+<body style="margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,darkslategray,black);color:white;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;">
+
+<div style="width:100%;max-width:600px;background:rgba(255,255,255,0.08);padding:25px;border-radius:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+
+<h1>ahh you are thinking</h1>
+
+<div style="display:flex;justify-content:space-around;margin-bottom:20px;flex-wrap:wrap;">
+<h3>Level: <span id="level">1</span></h3>
+<h3>Score: <span id="score">0</span></h3>
+</div>
+
+<p id="message">
+Press Start and memorize the glowing boxes...
+</p>
+
+<div id="grid" style="
+display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto;max-width:320px;">
+</div>
+
+<button onclick="startGame()" style="
+padding:12px 25px;border:none;border-radius:10px;
+background:dodgerblue;color:white;font-size:16px;cursor:pointer;margin:5px;">
+Start Game
+</button>
+
+<button onclick="restartGame()" style="
+padding:12px 25px;border:none;border-radius:10px;background:red;color:white;
+font-size:16px;cursor:pointer;margin:5px;
+">
+Restart
+</button>
+
+</div>
+
+<script>
+
+let level = 1;
+let score = 0;
+let pattern = [];
+let playerPattern = [];
+let clickable = false;
+
+const grid = document.getElementById("grid");
+
+function createGrid() {
+
+grid.innerHTML = "";
+
+for(let i=0;i<9;i++){
+
+const cell = document.createElement("div");
+
+cell.style.height = "90px";
+cell.style.background = "slategray";
+cell.style.borderRadius = "12px";
+cell.style.cursor = "pointer";
+cell.style.transition = "0.3s";
+
+cell.dataset.index = i;
+
+cell.onclick = () => selectCell(i);
+
+grid.appendChild(cell);
+}
+
+}
+
+createGrid();
+
+function startGame(){
+
+playerPattern = [];
+pattern = [];
+
+document.getElementById("message").innerText =
+"Memorize the pattern...";
+
+generatePattern();
+
+}
+
+function generatePattern(){
+
+for(let i=0;i<level+1;i++){
+
+pattern.push(
+Math.floor(Math.random()*9)
+);
+
+}
+
+showPattern();
+
+}
+
+function showPattern(){
+
+clickable = false;
+
+const cells = grid.children;
+
+pattern.forEach((num,index)=>{
+
+setTimeout(()=>{
+
+cells[num].style.background="green";
+setTimeout(()=>{
+cells[num].style.background="slategray";
+},500);
+},index*800);
+});
+setTimeout(()=>{
+clickable = true;
+document.getElementById("message").innerText =
+"Now repeat the pattern";
+
+},pattern.length*800);}
+
+function selectCell(index){
+if(!clickable) return;
+playerPattern.push(index);
+grid.children[index].style.background="dodgerblue";
+setTimeout(()=>{
+grid.children[index].style.background="slategray";
+},300);
+for(let i=0;i<playerPattern.length;i++){
+if(playerPattern[i] !== pattern[i]){
+document.getElementById("message").innerHTML =
+"wrong Pattern... And your game is game over";
+clickable = false;
+return;
+}
+}
+if(playerPattern.length === pattern.length){
+score += level * 10;
+document.getElementById("score").innerText = score;level++;
+document.getElementById("level").innerText = level;
+clickable = false;
+document.getElementById("message").innerHTML =
+"correct, next Level..";
+setTimeout(startGame,1500);
+} }
+
+function restartGame(){
+level = 1;score = 0;
+document.getElementById("level").innerText = level;
+document.getElementById("score").innerText = score;
+document.getElementById("message").innerText ="Press Start and memorize the glowing boxws guyzzz";
+createGrid();
+}
+</script>
+</body>
+</html>
